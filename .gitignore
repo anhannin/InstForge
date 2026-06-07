@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+.venvs/
+
+# Local tool/runtime downloads
+.tools/
+models/
+node_modules/
+
+# Generated media and work files
+downloads/
+separation_outputs/
+work/
+outputs/
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.ogg
+
+# Build outputs
+dist/
+build/*.toc
+build/*.log
+build/*.pyz
+build/*.pkg
+build/*.exe
+build/InstMaker/
+*.spec.bak
+
+# Local OMX/session state
+.omx/
+.omx-runs/
+.models.json
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# npm artifacts used only during local experiments
+package-lock.json
+package.json

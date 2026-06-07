@@ -1,0 +1,1 @@
+"""Inst Maker desktop application."""
