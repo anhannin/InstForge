@@ -31,6 +31,23 @@ python run_inst_maker.py
 
 ## Windows EXE 만들기
 
+### Python을 못 찾는 경우
+
+`py : ... 인식되지 않습니다` 또는 `python --version`이 버전 없이 `Python`만 출력되면 Python 3.11이 PATH에 제대로 잡히지 않은 상태입니다.
+
+1. python.org에서 Python 3.11 Windows installer 64-bit를 설치하세요.
+2. 설치 첫 화면에서 `Add python.exe to PATH`를 반드시 체크하세요.
+3. PowerShell을 새로 열고 확인하세요:
+
+```powershell
+python --version
+```
+
+`Python 3.11.x`가 나와야 합니다.
+
+Microsoft Store alias가 방해하면 Windows 설정 > 앱 > 고급 앱 설정 > 앱 실행 별칭에서 `python.exe`, `python3.exe` 별칭을 끄세요.
+
+
 Windows에서 빌드하는 것을 권장합니다. Windows PC에 Python 3.11과 NVIDIA 드라이버가 설치되어 있어야 합니다.
 
 PowerShell:

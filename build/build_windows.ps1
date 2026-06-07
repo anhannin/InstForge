@@ -2,8 +2,57 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $Root
 
+function Find-Python311 {
+    $candidates = @()
+
+    $py = Get-Command py -ErrorAction SilentlyContinue
+    if ($py) {
+        try {
+            $out = & py -3.11 -c "import sys; print(sys.executable)" 2>$null
+            if ($LASTEXITCODE -eq 0 -and $out) { return @("py", "-3.11") }
+        } catch {}
+    }
+
+    foreach ($name in @("python", "python3")) {
+        $cmd = Get-Command $name -ErrorAction SilentlyContinue
+        if ($cmd) {
+            try {
+                $version = & $name -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')" 2>$null
+                if ($LASTEXITCODE -eq 0 -and $version -eq "3.11") { return @($name) }
+            } catch {}
+        }
+    }
+
+    $known = @(
+        "$env:LocalAppData\Programs\Python\Python311\python.exe",
+        "$env:ProgramFiles\Python311\python.exe",
+        "${env:ProgramFiles(x86)}\Python311\python.exe"
+    )
+    foreach ($path in $known) {
+        if ($path -and (Test-Path $path)) { return @($path) }
+    }
+
+    throw @"
+Python 3.11을 찾지 못했습니다.
+
+해결 방법:
+1. https://www.python.org/downloads/release/python-3119/ 에서 Windows installer (64-bit)를 설치하세요.
+2. 설치 첫 화면에서 반드시 'Add python.exe to PATH'를 체크하세요.
+3. PowerShell을 새로 열고 아래를 확인하세요:
+   python --version
+4. 다시 실행하세요:
+   Set-ExecutionPolicy -Scope Process Bypass
+   .\build\build_windows.ps1
+
+참고: Microsoft Store Python alias만 켜져 있으면 'python --version'이 제대로 안 나올 수 있습니다.
+Windows 설정 > 앱 > 고급 앱 설정 > 앱 실행 별칭에서 python.exe/python3.exe 별칭을 끄거나 python.org 버전을 설치하세요.
+"@
+}
+
 Write-Host "[1/6] Creating Python 3.11 virtual environment"
-py -3.11 -m venv .venvs\bs-roformer
+$PythonCmd = Find-Python311
+Write-Host "Using Python command: $($PythonCmd -join ' ')"
+& $PythonCmd[0] @($PythonCmd[1..($PythonCmd.Count - 1)]) -m venv .venvs\bs-roformer
 $Python = ".venvs\bs-roformer\Scripts\python.exe"
 
 Write-Host "[2/6] Upgrading pip"
